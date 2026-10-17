@@ -1,5 +1,7 @@
 # OpenSCAD Claude Code Skill
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/andreahaku) [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/andreahaku)
+
 A Claude Code skill for programmatic 3D CAD using [OpenSCAD](https://openscad.org/). Design, preview, iterate, reconstruct from STL, and export 3D-printable models — with AI-driven visual feedback and automated mesh comparison.
 
 ## Features
@@ -284,6 +286,10 @@ ls eval/
 3. Make changes
 4. Run: `bash scripts/openscad-render.sh quick templates/bracket.scad`
 5. Submit a pull request
+
+## Support
+
+OpenSCAD Claude Code Skill is free and open source. If it is useful to you, you can support its development with a one-off donation on [Ko-fi](https://ko-fi.com/andreahaku) or by sponsoring me on [GitHub Sponsors](https://github.com/sponsors/andreahaku). Donations are voluntary and do not unlock any feature.
 
 ## License
 
