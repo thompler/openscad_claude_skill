@@ -638,32 +638,9 @@ bash ~/.claude/skills/openscad/scripts/openscad-render.sh preview /tmp/stl-viewe
 
 Read all preview images to understand the 3D shape from multiple angles.
 
-### Step 1b: Auto-Reconstruction (NEW — recommended for most models)
-
-After running the adaptive slicer, use the auto-reconstructor to generate parametric .scad directly:
-
-```bash
-# Option A: With pre-computed analysis
-python3 ~/.claude/skills/openscad/scripts/openscad-auto-reconstruct.py model.stl \
-    --analysis analysis/ --output project/src/main.scad
-
-# Option B: Run analysis + reconstruction in one step
-python3 ~/.claude/skills/openscad/scripts/openscad-auto-reconstruct.py model.stl \
-    --output project/src/main.scad --run-analysis
-
-# Option C: Tighter circle fitting for precision parts
-python3 ~/.claude/skills/openscad/scripts/openscad-auto-reconstruct.py model.stl \
-    --analysis analysis/ --output project/src/main.scad --circle-threshold 0.3
-```
-
-This automatically:
-1. Parses the feature map JSON into zones
-2. Extracts profiles at zone boundaries
-3. Fits circles/arcs to replace polygon approximations (Feature 3)
-4. Generates hull() blends for transition zones (Feature 2)
-5. Emits one OpenSCAD module per zone with sculptor assembly (Feature 1)
-
-The output is a good starting point — review and refine the generated .scad, then verify with mesh comparison. For models with cylindrical features, this typically achieves >85% accuracy automatically (vs 75% with polygon-only).
+There is no automatic feature-map → .scad translator: the parametric code is written by hand
+from the analysis outputs above. (A planned one is specified in `docs/auto-reconstruct-spec.md`;
+it does not exist yet, so do not try to call it.)
 
 ### Step 2: Detailed Structure Mapping
 
@@ -948,7 +925,6 @@ All scripts live in `~/.claude/skills/openscad/scripts/`:
 | `openscad-stl-reconstruct.sh` | Automated STL analysis: profiles, primitives, CSG inference |
 | `openscad-sdf-optimize.py` | SDF-based parameter optimizer (IoU scoring, no OpenSCAD in loop) |
 | `openscad-adaptive-slice.py` | Adaptive multi-axis slicing (coarse→transitions→fine on X,Y,Z) |
-| `openscad-auto-reconstruct.py` | Auto-translate feature map → parametric .scad (circle fitting, hull blending) |
 
 ### openscad-render.sh Commands
 
