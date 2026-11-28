@@ -7,8 +7,8 @@
 //          No support needed. ~40 minutes on a typical FDM machine.
 //
 // What comes out:
-//   - one 6.00mm test pin, printed standing up (a pin lying down touches the bed
-//     along one line and tends to detach, especially in PETG)
+//   - one 6.00mm test pin, printed standing up on a 16mm base disc (a bare pin,
+//     lying down or standing, has too little bed contact and detaches in PETG)
 //     A real 6.00mm reference (drill bit shank, steel dowel) beats any printed pin.
 //     Reprint only the pin with: openscad -D 'part="pin"' -o pin.3mf calibration-comb.scad
 //   - seven holes, each labelled with the clearance it was given
@@ -61,11 +61,16 @@ module comb() {
     }
 }
 
-// --- The pin: printed standing up, so it is round in XY like the holes and has
-// a full circle of bed contact instead of one line ------------------------
-pin_h = 20;
+// --- The pin: printed standing up, so it is round in XY like the holes. A bare
+// 6mm pin has too little bed contact and gets knocked off, so it stands on a
+// wide base disc that also serves as a handle ------------------------------
+pin_h      = 14;     // above the base: enough to pass through the plate
+pin_base_d = 16;
+pin_base_h = 1.2;
 module test_pin() {
-    cylinder(h = pin_h, d = pin_d);
+    cylinder(h = pin_base_h, d = pin_base_d);
+    translate([0, 0, pin_base_h - eps])
+        cylinder(h = pin_h + eps, d = pin_d);
 }
 
 // --- The block: for horizontal expansion --------------------------------
@@ -87,7 +92,7 @@ if (part == "pin") {
 } else {
     comb();
 
-    translate([pin_d / 2 + 2, plate_d + 6 + pin_d / 2, 0])
+    translate([pin_base_d / 2, plate_d + 6 + pin_base_d / 2, 0])
         test_pin();
 
     translate([plate_w - block, plate_d + 6, 0])
