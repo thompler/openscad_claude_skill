@@ -31,7 +31,7 @@
 
 // --- Provenance -----------------------------------------------------------
 profile_measured = false;          // set true only after the comb is printed and measured
-profile_printer  = "non dichiarata";
+profile_printer  = "Bambu Lab P1S";
 profile_filament = "";             // clearances differ per material: PLA != PETG != ABS
 profile_nozzle   = 0.4;
 profile_date     = "";             // YYYY-MM-DD of the measurement
@@ -54,4 +54,4 @@ xy_expansion = 0.00;
 min_wall        = 1.2;   // thinnest wall that survives FDM
 min_floor       = 0.8;
 max_overhang    = 45;    // degrees from vertical, beyond which support is needed
-bed_size        = [220, 220, 250];   // declared, not verified
+bed_size        = [256, 256, 256];   // Bambu Lab P1S build volume (manufacturer spec)

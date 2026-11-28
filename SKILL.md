@@ -4,7 +4,7 @@ description: >
   Programmatic 3D CAD with OpenSCAD. Fast path for simple printable parts (Quick mode) and for
   editing an existing STL without reconstructing it (Modify mode), plus full design, STL-to-
   parametric reconstruction, and export. Triggers on: 3D model, STL, 3D print, parametric
-  design, openscad, CAD, enclosure, bracket, spacer, adapter, holder, "modifica questo STL",
+  design, openscad, CAD, enclosure, bracket, spacer, adapter, holder, "modify this STL",
   or any 3D modeling task.
 argument-hint: "<description of object to design, or path to an existing .scad / .stl file>"
 allowed-tools: "Bash(*),Read,Edit,Write,Glob,Grep,Agent"
@@ -26,12 +26,17 @@ to spend that time only where it buys something.
 
 ## Environment
 
-- **OpenSCAD binary**: resolved at runtime by every script as `$OPENSCAD_BIN`, else
-  `command -v openscad`. Linux: `sudo pacman -S openscad` (Arch) or the distro equivalent.
-  macOS: `brew install openscad`. Never hardcode a path.
+- **OpenSCAD binary**: resolved at runtime by `scripts/openscad-env.sh` as `$OPENSCAD_BIN`,
+  else `command -v openscad`, else the Windows installs (`C:\Program Files\OpenSCAD (Nightly)\`
+  first, then `C:\Program Files\OpenSCAD\`). Never hardcode a path.
+  Windows: `winget install OpenSCAD.OpenSCAD.Nightly` (the stable package is still 2021.01).
+  macOS: `brew install openscad`. Linux: the distro package or a nightly AppImage.
+- **Windows**: run the scripts from Git Bash. They call `openscad.com`, not `openscad.exe`
+  (the .exe is a GUI binary and drops console output).
 - **Python deps** (Reconstruct and Replicate only — Quick, Modify, Design and Export do not
-  need them): `trimesh`, `numpy`, `scipy`, `shapely`, `rtree`. On Arch install them from the
-  repos (`python-trimesh` and friends), not with pip: the interpreter is externally managed.
+  need them): `trimesh`, `numpy`, `scipy`, `shapely`, `rtree`. Windows and macOS:
+  `python -m pip install --user trimesh numpy scipy shapely rtree`. On Linux distros with an
+  externally managed interpreter, use the distro packages (`python-trimesh` and friends).
 - **Working directory for designs**: `~/openscad-projects/`, one subdirectory per project.
   Quick mode is the exception and writes flat files into `~/openscad-projects/_quick/`.
 - **Skill scripts**: `~/.claude/skills/openscad/scripts/`
@@ -1084,7 +1089,8 @@ Popular libraries that can be installed for advanced features:
 
 Check installed libraries:
 ```bash
-ls ~/.local/share/OpenSCAD/libraries/ 2>/dev/null      # user libraries, both platforms
+ls ~/Documents/OpenSCAD/libraries/ 2>/dev/null         # user libraries, Windows
+ls ~/.local/share/OpenSCAD/libraries/ 2>/dev/null      # user libraries, Linux and macOS
 ls /usr/share/openscad/libraries/ 2>/dev/null          # system libraries, Linux
 ls /opt/homebrew/share/openscad/libraries/ 2>/dev/null # system libraries, macOS
 ```

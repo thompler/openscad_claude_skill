@@ -3,13 +3,8 @@
 # Runs OpenSCAD in strict mode and parses errors into actionable categories
 set -euo pipefail
 
-OPENSCAD="${OPENSCAD_BIN:-$(command -v openscad || echo /opt/homebrew/bin/openscad)}"
-
-# Let generated .scad files resolve `use <printable-lib.scad>` from any directory:
-# OpenSCAD does NOT expand ~, so a tilde path in a source file silently fails to
-# find the library. OPENSCADPATH is the supported way to add a search root.
-_SKILL_TEMPLATES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../templates" && pwd)"
-export OPENSCADPATH="${OPENSCADPATH:+$OPENSCADPATH:}$_SKILL_TEMPLATES"
+# Resolves $OPENSCAD and OPENSCADPATH (macOS, Linux, Windows Git Bash)
+source "$(dirname "${BASH_SOURCE[0]}")/openscad-env.sh"
 
 usage() {
     echo "Usage: openscad-validate.sh <file.scad> [-D 'var=val' ...]"
