@@ -3,6 +3,9 @@
 # Outputs bounding box, vertex distributions, and internal structure hints
 set -euo pipefail
 
+# Python output in UTF-8: Windows consoles default to a code page that cannot encode mm³ or —
+export PYTHONIOENCODING=utf-8
+
 usage() {
     cat <<'EOF'
 Usage: openscad-stl-analyze.sh <file.stl> [--cross-section <axis> <value>] [--gaps <axis>]

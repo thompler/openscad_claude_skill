@@ -21,6 +21,10 @@ import sys
 import os
 import argparse
 
+# Windows consoles default to a legacy code page that cannot encode mm³ or →
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 
 def segments_to_polygons(segments, snap=1e-4):
     """Convert mesh slice segments to Shapely polygons."""

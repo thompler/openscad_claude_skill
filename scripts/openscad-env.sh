@@ -44,3 +44,6 @@ if command -v cygpath >/dev/null 2>&1; then
     _PATH_SEP=";"
 fi
 export OPENSCADPATH="${OPENSCADPATH:+$OPENSCADPATH$_PATH_SEP}$_SKILL_TEMPLATES"
+
+# Python output in UTF-8: Windows consoles default to a code page that cannot encode mm³ or →
+export PYTHONIOENCODING=utf-8

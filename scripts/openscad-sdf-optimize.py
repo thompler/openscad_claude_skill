@@ -26,6 +26,10 @@ import sys
 import os
 from scipy.optimize import minimize, least_squares
 
+# Windows consoles default to a legacy code page that cannot encode mm³ or →
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 
 # ========== SDF Primitives ==========
 
