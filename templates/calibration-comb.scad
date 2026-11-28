@@ -7,7 +7,10 @@
 //          No support needed. ~40 minutes on a typical FDM machine.
 //
 // What comes out:
-//   - one 6.00mm test pin, printed lying down so it is round
+//   - one 6.00mm test pin, printed standing up (a pin lying down touches the bed
+//     along one line and tends to detach, especially in PETG)
+//     A real 6.00mm reference (drill bit shank, steel dowel) beats any printed pin.
+//     Reprint only the pin with: openscad -D 'part="pin"' -o pin.3mf calibration-comb.scad
 //   - seven holes, each labelled with the clearance it was given
 //   - one 20.00mm block for measuring horizontal expansion
 //
@@ -58,10 +61,11 @@ module comb() {
     }
 }
 
-// --- The pin: printed lying down, so roundness does not depend on layers ----
+// --- The pin: printed standing up, so it is round in XY like the holes and has
+// a full circle of bed contact instead of one line ------------------------
+pin_h = 20;
 module test_pin() {
-    rotate([0, 90, 0])
-        cylinder(h = 25, d = pin_d);
+    cylinder(h = pin_h, d = pin_d);
 }
 
 // --- The block: for horizontal expansion --------------------------------
@@ -76,10 +80,16 @@ module expansion_block() {
 }
 
 // --- Layout -----------------------------------------------------------
-comb();
+part = "all";   // "all", or "pin" to reprint only the test pin
 
-translate([0, plate_d + 6, pin_d / 2])
+if (part == "pin") {
     test_pin();
+} else {
+    comb();
 
-translate([plate_w - block, plate_d + 6, 0])
-    expansion_block();
+    translate([pin_d / 2 + 2, plate_d + 6 + pin_d / 2, 0])
+        test_pin();
+
+    translate([plate_w - block, plate_d + 6, 0])
+        expansion_block();
+}
