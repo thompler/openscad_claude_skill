@@ -26,6 +26,17 @@ OPENSCAD="${OPENSCAD_BIN:-$(_find_openscad)}"
 # OpenSCAD does NOT expand ~, so a tilde path in a source file silently fails to
 # find the library. OPENSCADPATH is the supported way to add a search root.
 _SKILL_TEMPLATES="$(cd "$(dirname "${BASH_SOURCE[0]}")/../templates" && pwd)"
+
+# A path a native program can open. Git Bash paths (/c/Users/...) only get translated when
+# passed as plain arguments, not when written into a .scad file or a Python string.
+native_path() {
+    if command -v cygpath >/dev/null 2>&1; then
+        cygpath -m "$1"
+    else
+        echo "$1"
+    fi
+}
+
 _PATH_SEP=":"
 # A native Windows OpenSCAD reads OPENSCADPATH as Windows paths separated by ';'.
 if command -v cygpath >/dev/null 2>&1; then

@@ -36,6 +36,15 @@ OUTDIR="$2"
 
 mkdir -p "$OUTDIR/slices"
 
+# Paths are handed to Python as arguments and escaped for .scad strings, never pasted
+# into code: a quote in a filename would otherwise break the generated source.
+STL_NATIVE="$(native_path "$STL_FILE")"
+OUTDIR_NATIVE="$(native_path "$OUTDIR")"
+STL_SCAD="$(printf '%s' "$STL_NATIVE" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
+
+tmpdir=$(mktemp -d /tmp/stl-reconstruct-XXXXXX)
+trap 'rm -rf "$tmpdir"' EXIT
+
 echo "=== STL Reconstruction Analysis ==="
 echo "Input: $STL_FILE"
 echo "Output: $OUTDIR"
@@ -43,12 +52,13 @@ echo ""
 
 # --- Step 1: Basic mesh analysis with trimesh ---
 echo "--- Step 1: Mesh Analysis ---"
-python3 << PYEOF
+python3 - "$STL_NATIVE" "$OUTDIR_NATIVE" << 'PYEOF'
 import trimesh
 import numpy as np
-import json, os
+import json, os, sys
 
-mesh = trimesh.load_mesh('$STL_FILE', force='mesh')
+stl_file, outdir = sys.argv[1], sys.argv[2]
+mesh = trimesh.load_mesh(stl_file, force='mesh')
 
 print(f"Vertices: {len(mesh.vertices)}")
 print(f"Faces: {len(mesh.faces)}")
@@ -88,7 +98,7 @@ print(f"Curved/non-planar faces: {non_planar} ({non_planar/len(normals)*100:.0f}
 
 # Save basic info as JSON
 info = {
-    'file': '$STL_FILE',
+    'file': stl_file,
     'vertices': int(len(mesh.vertices)),
     'faces': int(len(mesh.faces)),
     'volume': float(mesh.volume),
@@ -99,7 +109,7 @@ info = {
     'center': mesh.centroid.tolist(),
     'primary_axis': axes[sorted_axes[0]],
 }
-with open('$OUTDIR/mesh-info.json', 'w') as f:
+with open(os.path.join(outdir, 'mesh-info.json'), 'w') as f:
     json.dump(info, f, indent=2)
 
 PYEOF
@@ -109,8 +119,8 @@ echo ""
 echo "--- Step 2: 2D Profile Slices ---"
 
 # Get Z range from mesh info
-Z_MIN=$(python3 -c "import json; d=json.load(open('$OUTDIR/mesh-info.json')); print(d['bounds_min'][2])")
-Z_MAX=$(python3 -c "import json; d=json.load(open('$OUTDIR/mesh-info.json')); print(d['bounds_max'][2])")
+Z_MIN=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['bounds_min'][2])" "$OUTDIR_NATIVE/mesh-info.json")
+Z_MAX=$(python3 -c "import json, sys; print(json.load(open(sys.argv[1]))['bounds_max'][2])" "$OUTDIR_NATIVE/mesh-info.json")
 Z_MID=$(python3 -c "print(($Z_MIN + $Z_MAX) / 2)")
 
 echo "Z range: $Z_MIN to $Z_MAX (mid=$Z_MID)"
@@ -121,14 +131,14 @@ for pct in 0.01 0.25 0.50 0.75 0.99; do
     SLICE_NAME="slice-z${Z_LEVEL}"
 
     # Create OpenSCAD file for this slice
-    cat > "/tmp/slice-${pct}.scad" << SCADEOF
+    cat > "$tmpdir/slice-${pct}.scad" << SCADEOF
 projection(cut=true)
     translate([0, 0, -${Z_LEVEL}])
-        import("${STL_FILE}", convexity=10);
+        import("${STL_SCAD}", convexity=10);
 SCADEOF
 
     # Export as SVG
-    if "$OPENSCAD" -o "$OUTDIR/slices/${SLICE_NAME}.svg" "/tmp/slice-${pct}.scad" 2>/dev/null; then
+    if "$OPENSCAD" -o "$OUTDIR/slices/${SLICE_NAME}.svg" "$tmpdir/slice-${pct}.scad" 2>/dev/null; then
         SVG_SIZE=$(wc -c < "$OUTDIR/slices/${SLICE_NAME}.svg" | tr -d ' ')
         if [[ "$SVG_SIZE" -gt 200 ]]; then
             echo "  Z=$Z_LEVEL (${pct}): SVG exported ($SVG_SIZE bytes)"
@@ -144,12 +154,13 @@ done
 # --- Step 3: Primitive Detection with trimesh ---
 echo ""
 echo "--- Step 3: Primitive Detection ---"
-python3 -c "
+python3 - "$STL_NATIVE" "$OUTDIR_NATIVE" << 'PYEOF'
 import trimesh
 import numpy as np
-import json
+import json, os, sys
 
-mesh = trimesh.load_mesh('$STL_FILE', force='mesh')
+stl_file, outdir = sys.argv[1], sys.argv[2]
+mesh = trimesh.load_mesh(stl_file, force='mesh')
 primitives = []
 
 # Planar facets
@@ -167,7 +178,7 @@ except Exception as e:
 normals = mesh.face_normals
 curved_mask = np.all(np.abs(normals) < 0.85, axis=1)
 curved_faces = np.where(curved_mask)[0]
-print(f'Planar facets: {len([p for p in primitives if p[\"type\"]==\"plane\"])} (>{\"10mm²\"})')
+print(f'Planar facets: {len([p for p in primitives if p["type"]=="plane"])} (>10mm²)')
 print(f'Curved faces: {len(curved_faces)} ({len(curved_faces)/len(normals)*100:.0f}%)')
 
 if len(curved_faces) > 10:
@@ -200,10 +211,11 @@ if len(curved_faces) > 10:
         print(f'  Axis span: {float(pa.min()):.2f} to {float(pa.max()):.2f}')
         primitives.append({'type':'cylinder','axis':ax.round(4).tolist(),'radius':round(r,3),'diameter':round(r*2,3),'center':c3d.round(3).tolist(),'axis_min':round(float(pa.min()),3),'axis_max':round(float(pa.max()),3),'csg_operation':op,'inward_ratio':round(inw,3),'faces':int(len(curved_faces))})
 
-with open('$OUTDIR/primitives.json','w') as f:
+out = os.path.join(outdir, 'primitives.json')
+with open(out,'w') as f:
     json.dump(primitives,f,indent=2)
-print(f'Saved {len(primitives)} primitives to $OUTDIR/primitives.json')
-"
+print(f'Saved {len(primitives)} primitives to {out}')
+PYEOF
 
 # --- Step 4: Generate Report ---
 echo ""
