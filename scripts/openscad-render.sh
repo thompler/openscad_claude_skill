@@ -181,6 +181,10 @@ cmd_stl() {
     echo "STL saved: $out ($size bytes)"
 }
 
+# 3MF without colour data: OpenSCAD's colours make Bambu Studio open its
+# "Simplify Colors" dialog on import. Set OPENSCAD_3MF_OPTS="" to keep colours.
+THREEMF_OPTS=${OPENSCAD_3MF_OPTS-"-O export-3mf/color-mode=none"}
+
 cmd_3mf() {
     local scad_file="$1"
     shift
@@ -193,8 +197,9 @@ cmd_3mf() {
     local out="$project_dir/output/${basename}.3mf"
 
     echo "Exporting 3MF..."
+    # shellcheck disable=SC2086
     do_render "$scad_file" \
-        -o "$out" \
+        $THREEMF_OPTS -o "$out" \
         "$@"
 
     local size
@@ -226,8 +231,9 @@ cmd_export() {
     # 3MF
     echo ""
     echo "--- 3MF ---"
+    # shellcheck disable=SC2086
     do_render "$scad_file" \
-        -o "$project_dir/output/${basename}.3mf" \
+        $THREEMF_OPTS -o "$project_dir/output/${basename}.3mf" \
         "$@" || echo "3MF export failed (may not be supported in this version)"
 
     # Final high-res preview
