@@ -893,6 +893,19 @@ bash ~/.claude/skills/openscad/scripts/openscad-render.sh export /path/to/file.s
 bash ~/.claude/skills/openscad/scripts/openscad-render.sh stl /path/to/file.scad -D 'width=50' -D 'height=30'
 ```
 
+**Bambu Studio users: hand over a Bambu project, not a bare 3MF.** A 3MF straight from
+OpenSCAD opens with "The 3mf is not from Bambu Lab" and no print settings. Convert it:
+
+```bash
+bash ~/.claude/skills/openscad/scripts/bambu-3mf.sh part.3mf     --plate "Textured PEI Plate" --support tree   # both optional
+```
+
+This runs the Bambu Studio CLI with the printer, process and filament presets (by default
+the ones selected in Bambu Studio; override with `--machine/--process/--filament`), centres
+the part without rotating it, and replaces the file. `bambu-resolve-presets.py` flattens each
+preset's `inherits` chain first: the CLI does not, and an unresolved system preset silently
+comes out with a 200 mm bed, PLA and a 45 C plate.
+
 ---
 
 ## Workflow: Analyze Mode
@@ -925,6 +938,8 @@ All scripts live in `~/.claude/skills/openscad/scripts/`:
 | `openscad-stl-reconstruct.sh` | Automated STL analysis: profiles, primitives, CSG inference |
 | `openscad-sdf-optimize.py` | SDF-based parameter optimizer (IoU scoring, no OpenSCAD in loop) |
 | `openscad-adaptive-slice.py` | Adaptive multi-axis slicing (coarse→transitions→fine on X,Y,Z) |
+| `bambu-3mf.sh` | Turn an OpenSCAD 3MF into a Bambu Studio project with settings embedded |
+| `bambu-resolve-presets.py` | Flatten Bambu presets' `inherits` chain for the CLI |
 
 ### openscad-render.sh Commands
 
