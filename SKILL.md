@@ -26,9 +26,11 @@ to spend that time only where it buys something.
 
 ## Environment
 
-- **OpenSCAD binary**: resolved at runtime by `scripts/openscad-env.sh` as `$OPENSCAD_BIN`,
-  else `command -v openscad`, else the Windows installs (`C:\Program Files\OpenSCAD (Nightly)\`
-  first, then `C:\Program Files\OpenSCAD\`). Never hardcode a path.
+- **OpenSCAD binary**: `source scripts/openscad-env.sh` sets **`$OPENSCAD`** to the binary to
+  run. It takes the `$OPENSCAD_BIN` override if one is set, else `command -v openscad`, else
+  the Windows installs (`C:\Program Files\OpenSCAD (Nightly)\` first, then
+  `C:\Program Files\OpenSCAD\`). `$OPENSCAD_BIN` is input only and stays empty when unset:
+  call `"$OPENSCAD"`, never `"$OPENSCAD_BIN"`. Never hardcode a path.
   Windows: `winget install OpenSCAD.OpenSCAD.Nightly` (the stable package is still 2021.01).
   macOS: `brew install openscad`. Linux: the distro package or a nightly AppImage.
 - **Windows**: run the scripts from Git Bash. They call `openscad.com`, not `openscad.exe`

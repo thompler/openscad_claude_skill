@@ -21,8 +21,9 @@ A Claude Code skill for programmatic 3D CAD using [OpenSCAD](https://openscad.or
 
 ## Prerequisites
 
-**OpenSCAD**, reachable from the CLI. Every script resolves it as `$OPENSCAD_BIN`, else
-`command -v openscad` — no path is hardcoded.
+**OpenSCAD**, reachable from the CLI. Every script sources `scripts/openscad-env.sh`, which sets
+`$OPENSCAD` from the `$OPENSCAD_BIN` override, else `command -v openscad`, else the Windows
+installs (nightly first) — no path is hardcoded.
 
 ```bash
 sudo pacman -S openscad     # Arch / Omarchy

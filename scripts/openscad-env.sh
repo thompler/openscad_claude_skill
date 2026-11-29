@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# openscad-env.sh — Sourced by the skill scripts: resolves $OPENSCAD and exports OPENSCADPATH
+# openscad-env.sh — Sourced by the skill scripts: sets $OPENSCAD (the binary to call) and exports
+# OPENSCADPATH. $OPENSCAD_BIN is only an optional override input; do not call it.
 # Works on macOS, Linux and Windows (Git Bash / MSYS2).
 
 # Resolution order: $OPENSCAD_BIN, `openscad` on PATH, the Windows installs (nightly first,
